@@ -12,6 +12,21 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
+      - name: Extract zip if project not found
+        run: |
+          # Kalau settings.gradle belum ada di repo (artinya source-nya masih
+          # kebungkus dalam file .zip), cari file zip-nya dan extract di sini.
+          FOUND=$(find . -maxdepth 3 -name "settings.gradle" -not -path "*/.git/*" -print -quit)
+          if [ -z "$FOUND" ]; then
+            ZIP_FILE=$(find . -maxdepth 2 -iname "*.zip" -not -path "*/.git/*" -print -quit)
+            if [ -z "$ZIP_FILE" ]; then
+              echo "::error::Tidak ketemu settings.gradle maupun file .zip project di repo."
+              exit 1
+            fi
+            echo "Extracting $ZIP_FILE ..."
+            unzip -o "$ZIP_FILE" -d extracted_project
+          fi
+
       - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
@@ -29,12 +44,12 @@ jobs:
       - name: Locate Gradle project root
         id: locate
         run: |
-          echo "Isi repo (2 level teratas):"
-          find . -maxdepth 2 -not -path '*/.git*' | sort
+          echo "Isi repo (3 level teratas):"
+          find . -maxdepth 3 -not -path '*/.git*' | sort
 
-          PROJECT_DIR=$(find . -maxdepth 3 -name "settings.gradle" -not -path "*/.git/*" -print -quit)
+          PROJECT_DIR=$(find . -maxdepth 4 -name "settings.gradle" -not -path "*/.git/*" -print -quit)
           if [ -z "$PROJECT_DIR" ]; then
-            echo "::error::Tidak ketemu settings.gradle sampai kedalaman 3 folder."
+            echo "::error::Tidak ketemu settings.gradle sampai kedalaman 4 folder, meskipun sudah coba extract zip."
             exit 1
           fi
 
