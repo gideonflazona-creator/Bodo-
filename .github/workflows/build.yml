@@ -14,8 +14,6 @@ jobs:
 
       - name: Extract zip if project not found
         run: |
-          # Kalau settings.gradle belum ada di repo (artinya source-nya masih
-          # kebungkus dalam file .zip), cari file zip-nya dan extract di sini.
           FOUND=$(find . -maxdepth 3 -name "settings.gradle" -not -path "*/.git/*" -print -quit)
           if [ -z "$FOUND" ]; then
             ZIP_FILE=$(find . -maxdepth 2 -iname "*.zip" -not -path "*/.git/*" -print -quit)
@@ -38,8 +36,11 @@ jobs:
         with:
           packages: "platform-tools platforms;android-34 build-tools;34.0.0"
 
+      # Pin Gradle ke versi yang cocok sama AGP 8.2.0 (bukan versi terbaru)
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
 
       - name: Locate Gradle project root
         id: locate
